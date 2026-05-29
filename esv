@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>esv ranking hype</title>
+
+  <link rel="preconnect" href="[fonts.googleapis.com](https://fonts.googleapis.com)">
+  <link rel="preconnect" href="[fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+  <link href="[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg-0:#0b1020; --bg-1:#0f1530; --text:#e6eaf2; --muted:#a3b1cc;
+      --brand:#5b8cff; --brand-2:#7c5bff; --accent:#22c55e; --danger:#ef4444; --warn:#eab308;
+      --radius:14px; --glow:0 10px 30px rgba(91,140,255,.25);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; color:var(--text);
+      background:
+        radial-gradient(1200px 600px at -10% -10%, #1b2560 0%, transparent 55%),
+        radial-gradient(800px 500px at 110% 10%, #361f6b 0%, transparent 50%),
+        linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+      background-attachment: fixed;
+    }
+    .container{ max-width:1100px; margin:0 auto; padding:32px 20px 72px; }
+
+    header{ display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:28px; }
+    .brand{ display:flex; align-items:center; gap:14px; }
+    .brand-mark{
+      width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,var(--brand),var(--brand-2));
+      box-shadow:var(--glow); display:grid; place-items:center; font-weight:800; color:white;
+    }
+    .brand h1{ font-size:20px; margin:0; letter-spacing:.2px; font-weight:700; text-transform:none; }
+    .brand small{ display:block; color:var(--muted); font-weight:500; margin-top:2px; }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border:1px solid rgba(255,255,255,.08); border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.03); backdrop-filter: blur(10px);
+    }
+
+    .grid{ display:grid; gap:20px; grid-template-columns: 320px 1fr; }
+    @media (max-width: 980px){ .grid{ grid-template-columns: 1fr; } }
+
+    .field{ display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+    label{ font-size:13px; color:var(--muted); }
+    select,input{
+      width:100%; padding:12px 14px; border-radius:10px; border:1px solid rgba(255,255,255,.08);
+      background: rgba(8,12,28,.65); color:var(--text); outline:none;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    select:focus, input:focus{ border-color: rgba(91,140,255,.55); box-shadow: 0 0 0 4px rgba(91,140,255,.15); }
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:12px 14px; border-radius:10px; border:1px solid transparent; font-weight:600; cursor:pointer;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; box-shadow: var(--glow); width:100%;
+      transition: transform .08s ease, box-shadow .2s ease, filter .2s;
+    }
+    .btn:hover{ filter:saturate(1.05) brightness(1.05); }
+    .btn:active{ transform: translateY(1px) scale(.99); }
+    .btn-ghost{ background: transparent; border-color: rgba(255,255,255,.1); color:var(--text); box-shadow:none; }
+    .btn-accent{ background: linear-gradient(135deg, #34d399, #22c55e); box-shadow: 0 10px 30px rgba(34,197,94,.25); }
+    .btn-danger{ background: linear-gradient(135deg, #f87171, #ef4444); box-shadow: 0 10px 30px rgba(239,68,68,.25); }
+
+    .session.card{ padding:20px; }
+    .user{ display:flex; align-items:center; gap:12px; }
+    .avatar{ width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,#2dd4bf,#60a5fa); display:grid; place-items:center; font-weight:800; color:#0b1020; }
+    .quick{ padding:18px; display:grid; gap:14px; text-align:center; }
+    .goals{ padding:18px; display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+    @media (max-width:600px){ .goals{ grid-template-columns:1fr; } }
+    .goal{ padding:16px; display:grid; grid-template-columns: 110px 1fr; align-items:center; gap:16px; }
+    .ring{ position:relative; width:110px; height:110px; }
+    .ring svg{ transform: rotate(-90deg); }
+    .ring circle{ fill:none; stroke-width:10; }
+    .ring .bg{ stroke: rgba(255,255,255,.09); }
+    .ring .pr1{ stroke: url(#g1); transition: stroke-dashoffset .5s ease; }
+    .ring .pr2{ stroke: url(#g2); transition: stroke-dashoffset .5s ease; }
+    .goal h3{ margin:0 0 6px; font-size:16px; }
+    .goal p{ margin:0; color:var(--muted); }
+    .chip{ display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:600; border:1px solid rgba(255,255,255,.09); color:#cfe7ff; background: rgba(91,140,255,.08); }
+    .chip.ok{ color:#d7ffe6; background: rgba(34,197,94,.12); border-color: rgba(34,197,94,.3); }
+
+    .ranking{ padding:18px; }
+    .ranking h3{ margin:0 0 14px; font-size:18px; }
+    .list{ display:flex; flex-direction:column; gap:12px; }
+    .item{
+      display:grid; grid-template-columns: 56px 52px 1fr auto; align-items:center; gap:12px;
+      padding:14px; border-radius:12px; border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.02); transition: transform .12s ease, background .2s ease;
+    }
+    .item:hover{ transform: translateX(2px); background: rgba(255,255,255,.035); }
+    .place{ font-weight:800; text-align:center; }
+    .medal-1{ color:#fbbf24 } .medal-2{ color:#cbd5e1 } .medal-3{ color:#f59e0b }
+    .iavatar{ width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font-weight:800; background: linear-gradient(135deg, #60a5fa, #7c5bff); }
+    .iname{ font-weight:700; letter-spacing:.2px; }
+    .ibar{ height:8px; border-radius:999px; background: rgba(255,255,255,.08); overflow:hidden; margin-top:8px;}
+    .ifill{ height:100%; background: linear-gradient(90deg, var(--brand), var(--brand-2)); width:0% }
+    .isales{ font-weight:800; color:#a5b4fc; font-size:18px; }
+
+    .admin{ padding:18px; display:grid; gap:14px; }
+    .admin .row{ display:flex; flex-wrap:wrap; gap:10px; }
+
+    .login-gate{ max-width:420px; margin:40px auto; padding:22px; }
+    .login-gate h2{ margin:0 0 8px; }
+    .login-gate p{ margin:0 0 14px; color:var(--muted); }
+
+    .change-pin{ padding:18px; display:grid; gap:12px; }
+
+    .modal{ position: fixed; inset:0; display:none; align-items:center; justify-content:center; padding:20px; z-index:50; background: rgba(5,8,20,.6); backdrop-filter: blur(4px); }
+    .modal.active{ display:flex; }
+    .modal .box{
+      width:100%; max-width:440px; border-radius:16px; border:1px solid rgba(255,255,255,.09);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      padding:20px; box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    }
+    .box h4{ margin:0 0 12px; }
+    .box .actions{ display:flex; gap:10px; margin-top:8px; }
+
+    .toast{
+      position: fixed; left:50%; bottom:28px; transform: translateX(-50%) translateY(20px);
+      background: linear-gradient(135deg, #1f2937, #0b1020); border:1px solid rgba(255,255,255,.08);
+      color:var(--text); padding:12px 16px; border-radius:12px; opacity:0; transition: all .25s ease; z-index:60;
+      box-shadow: 0 8px 22px rgba(0,0,0,.35);
+    }
+    .toast.show{ transform: translateX(-50%) translateY(0); opacity:1; }
+    .toast.success{ border-color: rgba(34,197,94,.35) }
+    .toast.warn{ border-color: rgba(234,179,8,.35) }
+    .toast.error{ border-color: rgba(239,68,68,.35) }
+
+    @keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.04)} 100%{transform:scale(1)} }
+    .pulse{ animation: pulse .35s ease; }
+
+    [data-hidden="true"]{ display:none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">ESV</div>
+        <div>
+          <h1>esv ranking hype</h1>
+          <small>Dashboard de Vendas e Ranking</small>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1) ECRÃ DE LOGIN -->
+    <section id="loginGate" class="card login-gate">
+      <h2>Iniciar sessão</h2>
+      <p>Seleciona o teu nome e introduz o teu PIN.</p>
+      <div class="field">
+        <label for="gateSellerSelect">Vendedor</label>
+        <select id="gateSellerSelect">
+          <option value="">Seleciona o teu nome...</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="gatePinInput">PIN</label>
+        <input type="password" id="gatePinInput" placeholder="4 dígitos" maxlength="4" inputmode="numeric" autocomplete="current-password">
+      </div>
+      <button class="btn" onclick="login(true)">Entrar</button>
+      <div style="margin-top:10px; text-align:right;">
+        <button class="btn-ghost" style="width:auto" onclick="openForgotModal()">Esqueci o PIN</button>
+      </div>
+    </section>
+
+    <!-- 2) APLICAÇÃO (após login) -->
+    <section id="appShell" data-hidden="true">
+      <div class="grid">
+        <!-- Lateral -->
+        <section class="card session" id="sessionPanel">
+          <div id="userView">
+            <div class="user">
+              <div class="avatar" id="userAvatar">?</div>
+              <div class="meta">
+                <div id="userName" style="font-weight:700">Nome</div>
+                <small id="userSalesInfo">0 vendas</small>
+              </div>
+            </div>
+
+            <div style="height:12px"></div>
+
+            <div class="card change-pin">
+              <strong>Alterar PIN</strong>
+              <div class="field">
+                <label for="pinCurrent">PIN atual</label>
+                <input type="password" id="pinCurrent" placeholder="PIN atual" maxlength="4" inputmode="numeric" autocomplete="current-password">
+              </div>
+              <div class="field">
+                <label for="pinNew">Novo PIN</label>
+                <input type="password" id="pinNew" placeholder="Novo PIN (4 dígitos)" maxlength="4" inputmode="numeric" autocomplete="new-password">
+              </div>
+              <div class="field">
+                <label for="pinConfirm">Confirmar novo PIN</label>
+                <input type="password" id="pinConfirm" placeholder="Confirmar PIN" maxlength="4" inputmode="numeric" autocomplete="new-password">
+              </div>
+              <button class="btn-accent btn" onclick="changePin()">Guardar novo PIN</button>
+            </div>
+
+            <div style="height:12px"></div>
+            <button class="btn btn-ghost" onclick="logout()">Terminar sessão</button>
+            <div id="adminHint" style="display:none; margin-top:10px; color:var(--muted); font-size:12px">Administração ativa</div>
+          </div>
+
+          <div class="card quick" id="quickCard" style="margin-top:14px;">
+            <div style="font-weight:700; letter-spacing:.2px;">Adicionar venda</div>
+            <button class="btn btn-accent" id="addSaleBtn" onclick="addSale()">+1 venda</button>
+          </div>
+
+          <div class="card admin" id="adminPanel" data-hidden="true">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3l2.09 6.26H21l-5.17 3.76L17.91 21 12 16.77 6.09 21l2.08-7.98L3 9.26h6.91L12 3z" stroke="#a3b1cc" stroke-width="1.3" stroke-linejoin="round"/></svg>
+              <strong>Painel de Administração</strong>
+            </div>
+            <div class="row">
+              <button class="btn" onclick="openAddSellerModal()">+ Adicionar vendedor</button>
+              <button class="btn btn-danger" onclick="openDeleteSellerModal()">🗑️ Eliminar vendedor</button>
+              <button class="btn btn-ghost" onclick="confirmReset()">🔄 Resetar vendas</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Principal -->
+        <section class="card" style="padding:18px;">
+          <div class="goals">
+            <svg width="0" height="0">
+              <defs>
+                <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#5b8cff"/>
+                  <stop offset="100%" stop-color="#7c5bff"/>
+                </linearGradient>
+                <linearGradient id="g2" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#34d399"/>
+                  <stop offset="100%" stop-color="#22c55e"/>
+                </linearGradient>
+              </defs>
+            </svg>
+
+            <div class="goal card">
+              <div class="ring">
+                <svg width="110" height="110">
+                  <circle class="bg" cx="55" cy="55" r="45"></circle>
+                  <circle class="pr1" id="goal1Progress" cx="55" cy="55" r="45" stroke-dasharray="283" stroke-dashoffset="283"></circle>
+                </svg>
+                <div style="position:absolute; inset:0; display:grid; place-items:center; font-weight:800;" id="goal1Number">0/10</div>
+              </div>
+              <div>
+                <h3>Meta 1 · 10 viagens</h3>
+                <p id="goal1Status"><span class="chip">Em progresso</span></p>
+              </div>
+            </div>
+
+            <div class="goal card">
+              <div class="ring">
+                <svg width="110" height="110">
+                  <circle class="bg" cx="55" cy="55" r="45"></circle>
+                  <circle class="pr2" id="goal2Progress" cx="55" cy="55" r="45" stroke-dasharray="283" stroke-dashoffset="283"></circle>
+                </svg>
+                <div style="position:absolute; inset:0; display:grid; place-items:center; font-weight:800;" id="goal2Number">0/20</div>
+              </div>
+              <div>
+                <h3>Meta 2 · 20 viagens</h3>
+                <p id="goal2Status"><span class="chip">Em progresso</span></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="ranking">
+            <h3>Ranking da Equipa</h3>
+            <div class="list" id="rankingList"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modais -->
+  <div class="modal" id="addSellerModal">
+    <div class="box">
+      <h4>Adicionar vendedor</h4>
+      <div class="field">
+        <label>Nome</label>
+        <input type="text" id="newSellerName" placeholder="Nome completo">
+      </div>
+      <div class="field">
+        <label>PIN (4 dígitos)</label>
+        <input type="password" id="newSellerPin" placeholder="****" maxlength="4" inputmode="numeric">
+      </div>
+      <div class="actions">
+        <button class="btn btn-ghost" onclick="closeAddModal()">Cancelar</button>
+        <button class="btn btn-accent" onclick="addSeller()">Adicionar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="deleteSellerModal">
+    <div class="box">
+      <h4>Eliminar vendedor</h4>
+      <div class="field">
+        <label>Vendedor</label>
+        <select id="deleteSellerSelect">
+          <option value="">Seleciona um vendedor...</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button class="btn btn-ghost" onclick="closeDeleteModal()">Cancelar</button>
+        <button class="btn btn-danger" onclick="deleteSeller()">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="forgotPinModal">
+    <div class="box">
+      <h4>Esqueceste o PIN?</h4>
+      <p style="color:var(--muted); margin:6px 0 12px">Contacta o administrador para redefinir o teu PIN.</p>
+      <div class="actions">
+        <button class="btn btn-ghost" onclick="closeForgotModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Firebase SDKs -->
+  <script src="[gstatic.com](https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js)"></script>
+  <script src="[gstatic.com](https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js)"></script>
+
+  <script>
+    // 1) CONFIGURA O TEU FIREBASE AQUI
+    // Substitui os valores pelo teu firebaseConfig (Project settings > Web app)
+    const firebaseConfig = {
+      apiKey: "SUBSTITUI_AQUI",
+      authDomain: "SUBSTITUI_AQUI.firebaseapp.com",
+      projectId: "SUBSTITUI_AQUI",
+      storageBucket: "SUBSTITUI_AQUI.appspot.com",
+      messagingSenderId: "SUBSTITUI_AQUI",
+      appId: "SUBSTITUI_AQUI"
+    };
+    // Inicializar Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // 2) CONSTANTES APP
+    const GOALS = { goal1:10, goal2:20 };
+    const ADMIN_PIN = "0000"; // não exibido na UI
+
+    // 3) UTIL
+    const $ = (id)=>document.getElementById(id);
+    function toast(msg, type="success"){
+      const t = $("toast");
+      t.textContent = msg;
+      t.className = "toast show " + (type==="warn"?"warn": type==="error"?"error":"success");
+      setTimeout(()=>{ t.classList.remove("show"); }, 2600);
+    }
+
+    // 4) ESTADO
+    let currentUser = null;   // { id, name, sales }
+    let isAdmin = false;
+    let unsubscribeRanking = null;
+
+    // 5) FIRESTORE HELPERS
+    async function listSellers(){
+      const snap = await db.collection("sellers").orderBy("name").get();
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    }
+    async function createSeller(name, pin){
+      // Armazena o PIN em texto apenas para demo; em produção, guarda hash.
+      const doc = await db.collection("sellers").add({ name, pin, sales:0 });
+      return { id: doc.id, name, pin, sales:0 };
+    }
+    async function deleteSellerById(id){
+      await db.collection("sellers").doc(id).delete();
+    }
+    async function resetAllSales(){
+      const batch = db.batch();
+      const all = await db.collection("sellers").get();
+      all.forEach(doc => batch.update(doc.ref, { sales:0 }));
+      await batch.commit();
+    }
+    async function incMySales(userId){
+      const ref = db.collection("sellers").doc(userId);
+      await db.runTransaction(async (tx)=>{
+        const d = await tx.get(ref);
+        if(!d.exists) throw new Error("Vendedor não encontrado.");
+        const sales = (d.data().sales || 0) + 1;
+        tx.update(ref, { sales });
+      });
+    }
+    async function changeMyPin(userId, currentPin, newPin){
+      const ref = db.collection("sellers").doc(userId);
+      const d = await ref.get();
+      if(!d.exists) throw new Error("Vendedor não encontrado.");
+      if(d.data().pin !== currentPin) throw new Error("PIN atual incorreto.");
+      await ref.update({ pin:newPin });
+    }
+
+    // 6) UI DATA BINDING
+    function setGate(showLogin){
+      $("loginGate").setAttribute("data-hidden", showLogin ? "false" : "true");
+      $("appShell").setAttribute("data-hidden", showLogin ? "true" : "false");
+    }
+
+    async function populateSelects(){
+      const sellers = await listSellers();
+
+      const gateSel = $("gateSellerSelect");
+      gateSel.innerHTML = '<option value="">Seleciona o teu nome...</option>';
+      sellers.forEach(s=>{
+        const o = document.createElement("option");
+        o.value = s.id; o.textContent = s.name; gateSel.appendChild(o);
+      });
+
+      const delSel = $("deleteSellerSelect");
+      delSel.innerHTML = '<option value="">Seleciona um vendedor...</option>';
+      sellers.forEach(s=>{
+        const o = document.createElement("option");
+        o.value = s.id; o.textContent = `${s.name} (${s.sales || 0} vendas)`; delSel.appendChild(o);
+      });
+    }
+
+    function bindUserUI(){
+      if(currentUser){
+        $("userName").textContent = currentUser.name;
+        $("userAvatar").textContent = currentUser.name.charAt(0).toUpperCase();
+        $("adminHint").style.display = isAdmin ? "block" : "none";
+        $("addSaleBtn").style.display = (currentUser && !isAdmin) ? "inline-flex" : (currentUser && currentUser.id ? "inline-flex" : "none");
+      }
+    }
+
+    function updateGoals(sales){
+      const circ = 283;
+
+      const p1 = Math.min(sales/GOALS.goal1,1);
+      $("goal1Progress").style.strokeDashoffset = circ - circ*p1;
+      $("goal1Number").textContent = `${Math.min(sales,GOALS.goal1)}/${GOALS.goal1}`;
+      $("goal1Status").innerHTML = sales>=GOALS.goal1
+        ? '<span class="chip ok">✓ Conseguido</span>'
+        : `<span class="chip">${GOALS.goal1 - sales} por atingir</span>`;
+
+      const p2 = Math.min(sales/GOALS.goal2,1);
+      $("goal2Progress").style.strokeDashoffset = circ - circ*p2;
+      $("goal2Number").textContent = `${Math.min(sales,GOALS.goal2)}/${GOALS.goal2}`;
+      $("goal2Status").innerHTML = sales>=GOALS.goal2
+        ? '<span class="chip ok">✓ Conseguido</span>'
+        : `<span class="chip">${GOALS.goal2 - sales} por atingir</span>`;
+    }
+
+    function renderRanking(sellers){
+      const list = $("rankingList");
+      if(!sellers.length){ list.innerHTML = ""; return; }
+
+      const max = Math.max(...sellers.map(s=>s.sales||0),1);
+      const sorted = [...sellers].sort((a,b)=> (b.sales||0) - (a.sales||0));
+
+      list.innerHTML = sorted.map((s, i)=>{
+        const place = i+1;
+        const medal = place===1 ? "medal-1" : place===2 ? "medal-2" : place===3 ? "medal-3" : "";
+        const fill = ((s.sales||0)/max)*100;
+
+        return `
+          <div class="item${currentUser && s.id===currentUser.id ? " pulse":""}">
+            <div class="place ${medal}">${place<=3 ? ["🥇","🥈","🥉"][place-1] : place+"º"}</div>
+            <div class="iavatar">${s.name.charAt(0)}</div>
+            <div>
+              <div class="iname">${s.name}</div>
+              <div class="ibar"><div class="ifill" style="width:${fill}%;"></div></div>
+            </div>
+            <div class="isales">${s.sales||0}</div>
+          </div>
+        `;
+      }).join("");
+
+      if(currentUser){
+        const me = sellers.find(x=>x.id===currentUser.id);
+        const mySales = me ? (me.sales||0) : 0;
+        $("userSalesInfo").textContent = `${mySales} venda${mySales===1?"":"s"}`;
+        updateGoals(mySales);
+      }else{
+        $("userSalesInfo").textContent = "—";
+        updateGoals(0);
+      }
+    }
+
+    // 7) LIVE SUBSCRIPTIONS
+    function startRankingLive(){
+      stopRankingLive();
+      unsubscribeRanking = db.collection("sellers").onSnapshot((snap)=>{
+        const sellers = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+        renderRanking(sellers);
+        populateSelects(); // mantém selects atualizados
+      });
+    }
+    function stopRankingLive(){
+      if(unsubscribeRanking){ unsubscribeRanking(); unsubscribeRanking=null; }
+    }
+
+    // 8) AÇÕES UI
+    async function login(fromGate=false){
+      if(!fromGate) return; // só usamos o gate
+      const id = $("gateSellerSelect").value;
+      const pin = $("gatePinInput").value.trim();
+      if(!pin){ toast("Introduz o PIN.", "warn"); return; }
+
+      // Admin
+      if(pin === ADMIN_PIN){
+        isAdmin = true;
+        if(id){
+          const s = (await listSellers()).find(x=>x.id===id);
+          currentUser = s ? { id:s.id, name:s.name } : { id:null, name:"Administrador" };
+        }else{
+          currentUser = { id:null, name:"Administrador" };
+        }
+        $("gatePinInput").value = "";
+        setGate(false);
+        bindUserUI();
+        startRankingLive();
+        toast("Sessão de administração iniciada.", "success");
+        return;
+      }
+
+      if(!id){ toast("Seleciona o teu nome.", "warn"); return; }
+
+      const ref = db.collection("sellers").doc(id);
+      const d = await ref.get();
+      if(!d.exists){ toast("Vendedor não encontrado.", "error"); return; }
+
+      const data = d.data();
+      if(data.pin === pin){
+        currentUser = { id: id, name: data.name };
+        isAdmin = false;
+        $("gatePinInput").value = "";
+        setGate(false);
+        bindUserUI();
+        startRankingLive();
+        toast(`Bem-vindo, ${data.name.split(" ")[0]}!`, "success");
+      }else{
+        toast("PIN incorreto.", "error");
+      }
+    }
+
+    async function logout(){
+      currentUser = null; isAdmin = false;
+      stopRankingLive();
+      setGate(true);
+      await populateSelects();
+      toast("Sessão terminada.", "success");
+    }
+
+    async function addSale(){
+      if(!currentUser || !currentUser.id){ toast("Inicia sessão como vendedor para registar vendas.", "warn"); return; }
+      const meRef = db.collection("sellers").doc(currentUser.id);
+      const meDoc = await meRef.get();
+      if(!meDoc.exists){ toast("Vendedor não encontrado.", "error"); return; }
+
+      await incMySales(currentUser.id);
+
+      const before = (meDoc.data().sales||0);
+      const after = before + 1;
+
+      $("addSaleBtn").classList.add("pulse");
+      setTimeout(()=>$("addSaleBtn").classList.remove("pulse"),300);
+
+      if(before < GOALS.goal1 && after >= GOALS.goal1){
+        toast("Meta 1 atingida! 10 viagens.", "success");
+      }else if(before < GOALS.goal2 && after >= GOALS.goal2){
+        toast("Meta 2 atingida! 20 viagens.", "success");
+      }else{
+        toast("+1 venda registada.", "success");
+      }
+    }
+
+    async function changePin(){
+      if(!currentUser || !currentUser.id){ toast("Inicia sessão primeiro.", "warn"); return; }
+
+      const pinCurrent = $("pinCurrent").value.trim();
+      const pinNew = $("pinNew").value.trim();
+      const pinConfirm = $("pinConfirm").value.trim();
+
+      if(!pinCurrent || !pinNew || !pinConfirm){
+        toast("Preenche todos os campos.", "warn"); return;
+      }
+      if(!/^\d{4}$/.test(pinNew)){
+        toast("O novo PIN deve ter 4 dígitos.", "warn"); return;
+      }
+      if(pinNew !== pinConfirm){
+        toast("A confirmação não coincide.", "error"); return;
+      }
+
+      try{
+        await changeMyPin(currentUser.id, pinCurrent, pinNew);
+        $("pinCurrent").value = ""; $("pinNew").value = ""; $("pinConfirm").value = "";
+        toast("PIN atualizado com sucesso.", "success");
+      }catch(e){
+        toast(e.message || "Erro ao atualizar PIN.", "error");
+      }
+    }
+
+    // Admin modals
+    function openAddSellerModal(){ $("addSellerModal").classList.add("active"); }
+    function closeAddModal(){ $("addSellerModal").classList.remove("active"); $("newSellerName").value=""; $("newSellerPin").value=""; }
+    async function addSeller(){
+      if(!isAdmin){ toast("Apenas o administrador pode adicionar vendedores.", "warn"); return; }
+      const name = $("newSellerName").value.trim();
+      const pin  = $("newSellerPin").value.trim();
+      if(!name || !/^\d{4}$/.test(pin)){ toast("Preenche nome e PIN (4 dígitos).", "warn"); return; }
+      await createSeller(name, pin);
+      closeAddModal();
+      toast(`Vendedor "${name}" adicionado.`, "success");
+    }
+
+    function openDeleteSellerModal(){ if(!isAdmin){ toast("Apenas o administrador pode eliminar.", "warn"); return; } $("deleteSeller
